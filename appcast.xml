@@ -6,6 +6,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>ReelDock</title>
         <item>
+            <title>0.2.3</title>
+            <pubDate>Wed, 16 Dec 2026 06:05:19 +0800</pubDate>
+            <link>https://github.com/raycalrui/ReelDock/releases/tag/v0.2.3</link>
+            <sparkle:fullReleaseNotesLink>https://github.com/raycalrui/ReelDock/releases/tag/v0.2.3</sparkle:fullReleaseNotesLink>
+            <sparkle:version>9</sparkle:version>
+            <sparkle:shortVersionString>0.2.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/raycalrui/ReelDock/releases/download/v0.2.3/ReelDock-0.2.3.dmg" length="5323338" type="application/octet-stream" sparkle:edSignature="Oi6zhUaOnpDtEcLun7PHLJTc4IPzTwT/6RiLSAqgc5Xsi1mzdwFJOnxNc8KGp5X6HRxwCPiSGzc4v6kD5l3iBg=="/>
+        </item>
+        <item>
             <title>0.2.2</title>
             <pubDate>Fri, 27 Nov 2026 16:46:19 +0800</pubDate>
             <link>https://github.com/raycalrui/ReelDock/releases/tag/v0.2.2</link>
@@ -25,19 +35,9 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <enclosure url="https://github.com/raycalrui/ReelDock/releases/download/v0.2.1/ReelDock-0.2.1.dmg" length="5328997" type="application/octet-stream" sparkle:edSignature="g37aPfjP+iuc8Y6osIUnWZpDYJ2jdUnJaL8BuWlIB7Q+szl2h/AzkT0mWQWW+0nkjuxNrWAgmCs5AQTfY1kbCg=="/>
         </item>
-        <item>
-            <title>0.2.0</title>
-            <pubDate>Sat, 07 Nov 2026 22:39:07 +0800</pubDate>
-            <link>https://github.com/raycalrui/ReelDock/releases/tag/v0.2.0</link>
-            <sparkle:fullReleaseNotesLink>https://github.com/raycalrui/ReelDock/releases/tag/v0.2.0</sparkle:fullReleaseNotesLink>
-            <sparkle:version>6</sparkle:version>
-            <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/raycalrui/ReelDock/releases/download/v0.2.0/ReelDock-0.2.0.dmg" length="5328818" type="application/octet-stream" sparkle:edSignature="hAuVhtLr6Z4u6p9lz8KuR5Of+GZvLQxDIuXxVzi2fbgHscXbU894080ZiUNUAtkFGiDDxjrhejsl1TM/WPeLDw=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: Kj/2Tcuj5HPjKKjJnQNjxQobibbVIMBi0yFaXgys0sYGhcd+THwFG08p1EZWCefjjU0qFQOr2RCcClHRrfrmBA==
+edSignature: 6vCP1nkFFrsmCpZZCBm25YGGVS4P+FeNHTucnmCekaep9XjbbI2DAi0a1VXnNI9IiViWHCIlo2s5pevYSsKDDg==
 length: 2880
 -->
