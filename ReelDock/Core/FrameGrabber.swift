@@ -18,7 +18,8 @@ nonisolated enum FrameGrabberError: LocalizedError, Equatable {
 /// Saves one frame of a video as a full-size HEIC picture, graded the way the preview shows it.
 nonisolated enum FrameGrabber {
     static let pictureKeys: Set<String> = ["picture", "pictures"]
-    private static let quality = 0.95
+    /// What macOS's Convert Image uses for HEIC. At 4K it's about a fifth the size of 95%, and looks the same.
+    private static let quality = 0.85
 
     /// The project's picture section, numbered or not, when the video is inside a project that has one.
     /// Otherwise the video's own folder.
