@@ -39,7 +39,7 @@ Finder 在两件事上很慢：
 
 - Pick a root folder, then open any project inside it from the sidebar.<br>选一个根文件夹，然后从侧边栏打开其中任意项目。
 - Each subfolder is a section stacked vertically, and each section browses like Finder's column view.<br>每个子文件夹是一个纵向堆叠的分区，每个分区都能像 Finder 分栏视图那样浏览。
-- One tab per project, using native macOS window tabs.<br>一个项目一个标签页，用的是 macOS 原生窗口标签页。
+- One project per window. The sidebar switches projects, and a second window puts two side by side.<br>一个窗口一个项目。侧边栏切换项目，开第二个窗口可以把两个项目并排放。
 - Open any ordinary folder the same way, and save favorites.<br>普通文件夹也能用同样的方式打开，还能加入收藏。
 - Read and write real Finder tags, so they stay in sync with Finder.<br>读写真正的 Finder 标签，和 Finder 保持同步。
 - Create a project from the template folder, named `YYYYMMDD_name`.<br>用模板文件夹新建项目，命名为 `YYYYMMDD_name`。

@@ -51,7 +51,6 @@ enum MainMenu {
     private static func fileItems() -> [NSMenuItem] {
         [
             item("New Project…", #selector(WorkspaceWindowController.newProject(_:)), "n", [.command, .option]),
-            item("New Tab", #selector(NSResponder.newWindowForTab(_:)), "t"),
             item("New Window", #selector(AppDelegate.newWindow(_:)), "n"),
             item("Open Folder…", #selector(WorkspaceWindowController.openFolder(_:)), "o"),
             item("Import from Card…", #selector(WorkspaceWindowController.showImport(_:)), "i"),
@@ -63,7 +62,7 @@ enum MainMenu {
             item("Add Folder to Favorites", #selector(WorkspaceWindowController.toggleFavorite(_:)), "d"),
             item("Reveal in Finder", #selector(WorkspaceWindowController.revealInFinder(_:)), "f"),
             .separator(),
-            item("Close Tab", #selector(NSWindow.performClose(_:)), "w"),
+            item("Close Window", #selector(NSWindow.performClose(_:)), "w"),
         ]
     }
 
@@ -130,9 +129,6 @@ enum MainMenu {
         [
             item("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m"),
             item("Zoom", #selector(NSWindow.performZoom(_:))),
-            .separator(),
-            item("Show Previous Tab", #selector(NSWindow.selectPreviousTab(_:)), "[", [.command, .shift]),
-            item("Show Next Tab", #selector(NSWindow.selectNextTab(_:)), "]", [.command, .shift]),
             .separator(),
             item("Bring All to Front", #selector(NSApplication.arrangeInFront(_:))),
         ]

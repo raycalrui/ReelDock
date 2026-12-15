@@ -11,7 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
 
         NSApp.mainMenu = MainMenu.build()
-        NSWindow.allowsAutomaticWindowTabbing = true
+        NSWindow.allowsAutomaticWindowTabbing = false
         let app = AppModel()
         self.app = app
         #if DEBUG
@@ -60,11 +60,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc func newWindow(_ sender: Any?) {
-        app?.addWindow()
-    }
-
-    /// Handles New Tab when no window is open to receive it.
-    @IBAction func newWindowForTab(_ sender: Any?) {
         app?.addWindow()
     }
 }

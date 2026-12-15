@@ -56,9 +56,9 @@ final class TabContentViewController: NSViewController, BrowserHost, NSSplitView
 
     // MARK: Display
 
-    func display(restoring snapshot: TabSnapshot? = nil) {
+    func display(restoring snapshot: TabSnapshot? = nil, focusesContent: Bool = true) {
         loadGeneration += 1
-        needsFocus = true
+        needsFocus = focusesContent
         clearContent()
         watcher = nil
         tab.selection = []
@@ -96,7 +96,7 @@ final class TabContentViewController: NSViewController, BrowserHost, NSSplitView
             activeBrowser = browser
             Task {
                 await browser.restore(path: snapshot?.openPaths["single"] ?? [])
-                browser.focus()
+                if focusesContent { browser.focus() }
             }
         }
     }
@@ -379,7 +379,6 @@ final class TabContentViewController: NSViewController, BrowserHost, NSSplitView
     private func handle(_ change: FolderWatcher.Change) {
         guard let folder = tab.folder else { return }
         tab.folderChanges &+= 1
-        windowController?.refreshTabTags()
         if change.rootChanged, !FileManager.default.fileExists(atPath: folder.path) {
             windowController?.folderDidDisappear()
             return
@@ -467,8 +466,8 @@ final class TabContentViewController: NSViewController, BrowserHost, NSSplitView
         stack.needsLayout = true
     }
 
-    func openInNewTab(_ url: URL) {
-        app.open(url, from: windowController, newTab: true)
+    func openFolder(_ url: URL) {
+        app.open(url, from: windowController)
     }
 
     func isFavorite(_ url: URL) -> Bool {
@@ -547,7 +546,7 @@ private struct EmptyTabView: View {
     }
 }
 
-/// The new-tab page: every project, one click away.
+/// The project list page, in a window with nothing open: every project, one click away.
 private struct ProjectPickerView: View {
     let app: AppModel
     weak var controller: WorkspaceWindowController?

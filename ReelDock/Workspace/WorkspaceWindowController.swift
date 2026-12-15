@@ -10,7 +10,7 @@ private extension NSToolbarItem.Identifier {
     static let importActivity = NSToolbarItem.Identifier("importActivity")
 }
 
-/// One native window tab, holding one folder.
+/// One window, holding one folder.
 final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate, NSMenuItemValidation {
     private unowned let app: AppModel
     let tab = TabModel()
@@ -58,8 +58,8 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
             backing: .buffered,
             defer: false
         )
-        window.tabbingMode = .automatic
-        window.tabbingIdentifier = "cc.raycal.ReelDock.workspace"
+        // One project per window: the sidebar switches projects, so tabs added nothing.
+        window.tabbingMode = .disallowed
         // Room for all three panes.
         window.minSize = NSSize(width: 920, height: 480)
         window.isRestorable = false
@@ -129,7 +129,7 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
 
     /// The system's title takes all the free width and pushes items past it to the far side, and a toolbar item
     /// always gets a glass capsule. So the title and its button are drawn on the title bar itself.
-    /// Window tabs still use the window's title.
+    /// The Window menu and Mission Control still use the window's title.
     private func buildTitleBar() {
         titleLabel.font = .boldSystemFont(ofSize: 15)
         titleLabel.lineBreakMode = .byTruncatingMiddle
@@ -177,7 +177,8 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
 
     // MARK: Showing folders
 
-    func show(folder: URL, mode: BrowserMode, restoring snapshot: TabSnapshot? = nil) {
+    /// `focusesContent` gives the browser keyboard focus, except when the sidebar opened it and keeps focus, as in Finder.
+    func show(folder: URL, mode: BrowserMode, restoring snapshot: TabSnapshot? = nil, focusesContent: Bool = true) {
         tab.folder = folder
         tab.mode = mode
         window?.title = folder.lastPathComponent
@@ -188,8 +189,7 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
         layoutTitleBar()
         modeControl.selectedSegment = mode == .sections ? 0 : 1
         refreshFavoriteItem()
-        refreshTabTags()
-        content.display(restoring: snapshot)
+        content.display(restoring: snapshot, focusesContent: focusesContent)
         app.scheduleSessionSave()
     }
 
@@ -202,7 +202,6 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
         copyNameButton.isHidden = true
         layoutTitleBar()
         refreshFavoriteItem()
-        refreshTabTags()
         content.display()
         app.scheduleSessionSave()
     }
@@ -218,22 +217,16 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
 
     // MARK: Actions
 
-    @IBAction override func newWindowForTab(_ sender: Any?) {
-        app.addTab(after: self)
-    }
-
     @objc func openFolder(_ sender: Any?) {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
-        panel.allowsMultipleSelection = true
+        panel.allowsMultipleSelection = false
         panel.prompt = "Open"
         guard let window else { return }
         panel.beginSheetModal(for: window) { [weak self] response in
             guard response == .OK else { return }
-            for url in panel.urls {
-                self?.app.open(url, from: self, newTab: self?.tab.folder != nil)
-            }
+            if let url = panel.url { self?.app.open(url, from: self) }
         }
     }
 
@@ -1033,9 +1026,6 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
 
     func folderContextMenu(for url: URL) -> NSMenu {
         let menu = NSMenu()
-        menu.addItem(NSMenuItem.closure("Open in New Tab") { [weak self] in
-            self?.app.open(url, from: self, newTab: true)
-        })
         menu.addItem(NSMenuItem.closure("Reveal in Finder") {
             NSWorkspace.shared.activateFileViewerSelecting([url])
         })
@@ -1058,23 +1048,6 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
             self?.refreshFavoriteItem()
         })
         return menu
-    }
-
-    /// A tab's accessory view sits at its far edge, so the dots go in the title to stay next to the name.
-    /// They are an image because the tab recolors its title's text.
-    func refreshTabTags() {
-        guard let window else { return }
-        let tags = tab.folder.map(FinderTags.read) ?? []
-        guard !tags.isEmpty else {
-            window.tab.attributedTitle = nil
-            return
-        }
-        let dots = NSTextAttachment()
-        dots.image = TagDotsView.image(of: tags)
-        dots.bounds = NSRect(origin: NSPoint(x: 0, y: -1), size: dots.image?.size ?? .zero)
-        let title = NSMutableAttributedString(attachment: dots)
-        title.append(NSAttributedString(string: " " + window.title))
-        window.tab.attributedTitle = title
     }
 
     // MARK: Playback keys

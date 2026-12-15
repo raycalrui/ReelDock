@@ -6,7 +6,7 @@ Status: draft for review. Milestone 1 is implemented and awaiting hands-on accep
 
 ```
 ┌────────────┬──────────────────────────────────────────┬───────────┐
-│ PROJECTS   │ [20261028_a] [20261019_b] [media/202611] │           │  native tabs
+│ PROJECTS   │ 20261028_a                               │           │  title
 │ 🔍 filter  ├──────────────────────────────────────────┤ INSPECTOR │
 │ ● 20261103 │ ▾ 1 output (2)                           │           │
 │ ● 20261028 │   tc_4K60.mov    │                       │ preview   │
@@ -31,10 +31,10 @@ Status: draft for review. Milestone 1 is implemented and awaiting hands-on accep
 - **Default height:** `video` always gets the most. Other sections get more with more items, within a limit. A dragged divider overrides this.
 - **Default state:** when a folder has numbered sections, only `output`, `video`, and `cover` start open. A folder with no numbered sections starts with everything open. Toggling a section is remembered by name.
 - **Clicking anywhere on a section's header** toggles it, except on its buttons. A maximize button gives that section most of the height, and pressing it again restores the layout. Heights and collapsed states are remembered by section name, so `3 video` behaves alike across projects.
-- **Selection** is one per tab, across all sections. Selecting in another section clears the previous selection.
+- **Selection** is one per window, across all sections. Selecting in another section clears the previous selection.
 - **The inspector** is shared. It replaces Finder's per-browser preview column, which would not fit in a short section. It is 440 pt wide by default and can be dragged from 280 to 760 pt.
-- **The inspector stays open.** Selecting or deselecting never shows or hides it. The toolbar button hides it for that tab, until the button, Space, or an image edit brings it back.
-- **With nothing selected,** the inspector shows the open folder: a project's thumbnail, its total size and file count, how many are videos, pictures, and audio, each top-level folder's count and size, and its dates. On the new-tab page it shows the same totals for the projects folder. The numbers recount after changes settle, and a count of a very large folder stops when something else is shown.
+- **The inspector stays open.** Selecting or deselecting never shows or hides it. The toolbar button hides it for that window, until the button, Space, or an image edit brings it back.
+- **With nothing selected,** the inspector shows the open folder: a project's thumbnail, its total size and file count, how many are videos, pictures, and audio, each top-level folder's count and size, and its dates. On the project list page it shows the same totals for the projects folder. The numbers recount after changes settle, and a count of a very large folder stops when something else is shown.
 - **A section's columns scroll sideways** with a two-finger swipe or Shift and a mouse wheel, even with the pointer over a column.
 - **Sorting:** each browser sorts by name, shooting date, size, or kind, ascending or descending, from the header's sort button, a section header's or empty column's context menu, or **View > Sort By**. Name starts A to Z, shooting date oldest first, size largest first, and kind A to Z. Folders stay on top by name, and a file with no value goes last in either direction. The choice is remembered by section name, and single browsers share one choice.
 - **Shooting date** is what the file itself records: the Blackmagic Camera attribute, then a video's header, then a photo's EXIF, and last the file's creation date. Those are read in the background only for a browser sorted by date, and kept in memory.
@@ -42,14 +42,14 @@ Status: draft for review. Milestone 1 is implemented and awaiting hands-on accep
 
 ## 2. Folders and sections
 
-Any folder can open in either mode, and the mode can be switched per tab:
+Any folder can open in either mode, and the mode can be switched per window:
 
 | Mode | Used by default for | Behavior |
 | --- | --- | --- |
 | Sections | Projects, and folders containing numbered subfolders | Each first-level subfolder is a section |
 | Single browser | Other folders | One column browser fills the window |
 
-A `media/202611` tab can be switched to sections mode to show `video`, `audio`, and `photo` together.
+A `media/202611` window can be switched to sections mode to show `video`, `audio`, and `photo` together.
 
 Rules for building sections from what is on disk:
 
@@ -63,20 +63,20 @@ Rules for building sections from what is on disk:
 Project list rules:
 
 - Projects are the direct subfolders of the chosen root, newest first by the date in the name.
-- The sidebar and the new-tab page show a 16:9 thumbnail for each project: a picture in its numbered `cover` folder named `cover … 169`, the first in name order when there are several, otherwise the first frame of the first video in its numbered `video` folder, looking at most two folders down. A project with neither shows a placeholder. Thumbnails follow changes to those folders.
-- Both lists show each project's file count and total size: at the end of the row on the new-tab page, and after the date in the sidebar, which drops the count and then the size when it's too narrow. The size includes hidden files, to match Finder. The count leaves them out and counts a package as one file. Numbers appear once counted, and update a second after changes settle.
+- The sidebar and the project list page show a 16:9 thumbnail for each project: a picture in its numbered `cover` folder named `cover … 169`, the first in name order when there are several, otherwise the first frame of the first video in its numbered `video` folder, looking at most two folders down. A project with neither shows a placeholder. Thumbnails follow changes to those folders.
+- Both lists show each project's file count and total size: at the end of the row on the project list page, and after the date in the sidebar, which drops the count and then the size when it's too narrow. The size includes hidden files, to match Finder. The count leaves them out and counts a package as one file. Numbers appear once counted, and update a second after changes settle.
 - `00000000_*` folders are templates and are not listed.
 - Projects can be filtered by name, and by one tag from the menu beside the filter field. A tag no project has any more stops filtering.
-- Opening a project that is already open switches to its tab.
+- Opening a project that is already open in another window brings that window forward.
 
 Contents load only when they are shown. Real projects can contain Python environments, Git repositories, and deep proxy trees, so opening a project never scans the whole of it. Finding a thumbnail reads only the project's top level and its cover and video folders. The one full scan is the count and size in the project lists, which runs in the background and only for rows that have been shown.
 
-## 3. Tabs
+## 3. Windows
 
-- Native macOS window tabs: `⌘T` new tab, `⌘W` close, `⌘⇧[` and `⌘⇧]` switch. A tab can be dragged out into its own window.
-- A new tab shows the project list.
-- A button beside the window's title copies the open folder's full name, including its date. It shows a check for a moment, and is off on the new-tab page.
-- Open tabs, and the path open in each section, are restored on launch. Missing paths are skipped.
+- One project per window, with no tabs: the sidebar switches projects. `⌘N` opens another window, to work on two side by side, and `⌘W` closes one.
+- A new window shows the project list.
+- A button beside the window's title copies the open folder's full name, including its date. It shows a check for a moment, and is off on the project list page.
+- Open windows, and the path open in each section, are restored on launch. Missing paths are skipped. A window saved with tabs by an earlier version reopens on the tab that was in front.
 - Closing the last window keeps them saved, so clicking the Dock icon or launching again brings them back, as after quitting.
 
 ## 4. Sidebar
@@ -87,7 +87,7 @@ Listed in this order, because the project list is the longest:
 - **Favorites:** any folder or project, added by button or drag, and reorderable.
 - **Projects:** the chosen root's list, with a filter field.
 
-Clicking opens the folder in the current tab, or switches to its tab if it is already open. Command-click or the context menu opens a new tab. Opening a folder gives the browser keyboard focus, so the arrow keys and file commands work right away. A folder whose sections are all empty has nothing to focus.
+Clicking opens the folder in the current window, or brings forward the window that already shows it. The sidebar keeps keyboard focus, as Finder's does, so its selection stays highlighted. Opening a folder any other way gives the browser keyboard focus, so the arrow keys and file commands work right away. A folder whose sections are all empty has nothing to focus.
 
 ## Preview and playback
 
@@ -107,7 +107,7 @@ Clips play in the inspector, not in a separate window, so the project stays in v
 - The keys work with focus in the browser, the card list, or the inspector. They type normally while a name is being edited, and `J`, `K`, and `L` stay available for type-select when the selection can't be played.
 - Audio files show a waveform in place of the picture, read in the background when selected, stopped on moving on, and kept in memory. Any format the system can decode works, and a file it can't read shows its icon.
 - A clip opens only when it first plays, so browsing doesn't read whole files. If a clip is playing when the selection moves to another one, the next one plays too, at normal speed.
-- Playback pauses when the inspector is hidden or the tab goes to the background. Pressing Space with the inspector hidden shows it.
+- Playback pauses when the inspector is hidden or the window goes to the background. Pressing Space with the inspector hidden shows it.
 - The preview follows the file's shape, so vertical footage and photos can use most of the panel's height.
 - Backward playback at 1× and 2× shows every frame the display can, decoded at up to 1920 pixels on the long side and silent. At 4× and 8× it uses `AVPlayer`, which is already smooth there. Pausing returns to the same frame at full resolution.
 - Full screen opens and closes with no animation, covers the menu bar and Dock on that screen, and stays in the current Space. With more than one display, its controls offer the others. The choice is remembered, and falls back to the window's display when that one isn't connected. Playback keys keep working, Up and Down move through the list behind it, and controls hide after a moment without mouse movement, unless the pointer is on them or the clip has trim marks. Moving to something that can't be shown closes it.
@@ -125,12 +125,12 @@ Clips play in the inspector, not in a separate window, so the project stays in v
 | Drag out of the app | Real file URLs, usable by DaVinci Resolve and Finder. Copy only, so dragging out can't move files, and Finder makes a copy rather than an alias. |
 | Drag within the app, or in from Finder | Drop on a folder row to go inside it, anywhere else in a column to go into that column's folder, or on a section header, which is the way into a collapsed or empty section. Moves on the same volume and copies across volumes. Option forces a copy, and Command forces a move. Goes through the same verified copy, queue, naming, and undo as paste. A card's files are only copied, and nothing can be dropped on a card. Resting on a folder opens it in the next column, and resting on a collapsed section's header opens the section and keeps it open, using the system's spring-loading setting and delay. |
 | Create a Traditional Chinese version | On `.srt` files, in the context menu. Writes a copy beside the source with the system's Simplified to Traditional conversion, changing only the text. `name sc.srt` becomes `name tc.srt`, `name sc1.srt` becomes `name tc1.srt`, and any other name gains ` tc`. A taken name gets a number, and nothing is replaced. Undo sends the copy to the Trash. Not offered on files already marked `tc` or on a card, and files that aren't UTF-8 or UTF-16 are refused. |
-| Trim a video | For MP4 and QuickTime files off a card. `I` and `O` mark the in and out points at the current frame, shown on the scrubber in the inspector and full screen, and an unset mark means the clip's start or end. A mark that passes the other clears it, and `X` clears both. Marks are kept per file until the tab closes. **Save** (`⌘S`) replaces the file with the marked part and puts the original in the Trash, keeping its Finder tags. **Save Copy** (`⇧⌘S`) writes `name trimmed.ext` beside it. Both run in the background with progress and Cancel, never re-encode, start on the exact marked frame through an edit list, and can be undone. |
+| Trim a video | For MP4 and QuickTime files off a card. `I` and `O` mark the in and out points at the current frame, shown on the scrubber in the inspector and full screen, and an unset mark means the clip's start or end. A mark that passes the other clears it, and `X` clears both. Marks are kept per file until the window closes. **Save** (`⌘S`) replaces the file with the marked part and puts the original in the Trash, keeping its Finder tags. **Save Copy** (`⇧⌘S`) writes `name trimmed.ext` beside it. Both run in the background with progress and Cancel, never re-encode, start on the exact marked frame through an edit list, and can be undone. |
 | Rotate a video | `⌘L`, or the button under the player, turns it a quarter turn counterclockwise, at once and with no save. Only the video tracks' display matrices in the file's header change, so the picture and sound stay byte for byte, the file's size stays the same, and `⌘Z` turns it back. |
 | Save a frame as a picture | The camera button under the player, **Tools > Save Frame as Picture**, or `⌥⌘S`, also in full screen, saves the frame on screen at the video's full size, upright, as a HEIC at 85% quality, the same as Convert Image in Finder. It goes into the project's `picture` section (`5 picture` or `5picture`) when the video is in a project that has one, and otherwise beside the video. It's named after the clip and the timecode the player shows, like `C0012 01-23-12.heic`, with colons left out, and a taken name gets a number. When the preview shows the clip through a LUT, the picture has it too, at the poster's brightness; otherwise it's the frame as shot. A screenshot sound confirms it, and `⌘Z` sends the picture to the Trash. Not for clips on a card. |
 | Rotate and crop an image | For JPEG, PNG, HEIC, and single-image TIFF files off a card, from the bar under the preview or the Tools menu: `⌘L` rotates counterclockwise, and `⌘K` starts a crop. While cropping, drag a grip to resize, inside to move, or outside to draw a new selection, then `Return` applies and `Esc` cancels. Edits stay in memory until saved, and selecting something else discards them. **Save** (`⌘S`) puts the new version in the file's place and the original in the Trash, keeping its Finder tags. **Save Copy** (`⇧⌘S`) writes `name edited.ext` beside it. Both can be undone. JPEG and HEIC are re-encoded at 95% quality. RAW, PSD, and PDF can't be edited. |
 | Rename | Inline, with `Return`. A taken name is refused, never replaced. |
-| Rename a project | **Rename…** in the sidebar's context menu edits the project's date and name, which make up its `YYYYMMDD_name` folder name. **Today** fills in the current date, and clearing the date leaves it undated. Open tabs and favorites follow, and `⌘Z` undoes it. Refused while importing into that project. |
+| Rename a project | **Rename…** in the sidebar's context menu edits the project's date and name, which make up its `YYYYMMDD_name` folder name. **Today** fills in the current date, and clearing the date leaves it undated. Open windows and favorites follow, and `⌘Z` undoes it. Refused while importing into that project. |
 | New folder | `⇧⌘N` creates it inside the selected folder, or in the current column if none is selected. The column's context menu creates it in that column, and a section header's context menu in that section. The name starts in edit mode, except from a collapsed or empty section's header. Every list ends in blank space, so a full one still has somewhere to right-click. |
 | Copy | `⌘C` puts the selected files on the clipboard, so they can also be pasted in Finder. Available on a camera card. |
 | Paste | `⌘V` copies clipboard files, from ReelDock or Finder, inside the selected folder or into the current column. Pasting a folder that's still selected copies it beside itself. A section header's context menu pastes into that section, including an empty one. Every file is verified as in "Copy pipeline", and Finder tags, permissions, and dates carry over. |
@@ -138,8 +138,8 @@ Clips play in the inspector, not in a separate window, so the project stays in v
 | Taken names | Nothing is replaced. A paste becomes `clip copy.mp4`, then `clip copy 2.mp4`. A move becomes `clip 2.mp4`. The activity popover shows the name used. |
 | Progress | Pastes and moves run in the background one at a time, in the same toolbar popover as imports, with pause and cancel. A failure shows an alert, and quitting asks first. Cancelling or a failure leaves no partial item. |
 | Busy folders | A folder can't be renamed, moved, or trashed while files are being imported or copied into it, or copied or moved out of it. An alert says why. Other files beside it are unaffected. |
-| Archive a project | **Archive to External Drive…** in the sidebar's context menu moves the project into the folder chosen as **Project Archive** in Settings, which must be on another drive. It asks first, showing the project's size and the drive's free space. It uses the same queue as a move: every file is copied and verified, the project appears on the drive once all of it is there, and the original then goes to the Trash, so the space comes back when the Trash is emptied. A taken name gets a number. Tabs showing the project go back to the project list, favorites follow it, and `⌘Z` puts it back and sends the copy to that drive's Trash. Nothing can be imported or pasted into a project while it moves. Clips in archived projects count as imported while the drive is connected, and show as "Imported, now missing" when it isn't. |
-| Move a project to the Trash | **Move to Trash…** in the sidebar's context menu asks first. Tabs showing it go blank and it leaves Favorites. `⌘Z` puts it back and restores both. |
+| Archive a project | **Archive to External Drive…** in the sidebar's context menu moves the project into the folder chosen as **Project Archive** in Settings, which must be on another drive. It asks first, showing the project's size and the drive's free space. It uses the same queue as a move: every file is copied and verified, the project appears on the drive once all of it is there, and the original then goes to the Trash, so the space comes back when the Trash is emptied. A taken name gets a number. Windows showing the project go back to the project list, favorites follow it, and `⌘Z` puts it back and sends the copy to that drive's Trash. Nothing can be imported or pasted into a project while it moves. Clips in archived projects count as imported while the drive is connected, and show as "Imported, now missing" when it isn't. |
+| Move a project to the Trash | **Move to Trash…** in the sidebar's context menu asks first. Windows showing it go back to the project list and it leaves Favorites. `⌘Z` puts it back and restores both. |
 | Delete | `⌘⌫` moves to Trash, with no permanent delete, and plays Finder's Trash sound, which follows the system's setting for user interface sound effects. The next file is then selected. |
 | Undo | `⌘Z` undoes a new folder, a rename, a move to Trash, a paste, or a move. Undoing a paste sends the copies to the Trash. Undoing a move across volumes puts the originals back and sends the copies to the Trash, and can't be redone. Putting a file back never replaces one created since. |
 | Camera cards | All of the above except copying are unavailable on a camera card, in any folder view |
@@ -157,8 +157,8 @@ Tags are the real Finder tags, not a private copy. Tested on macOS 27.2:
 
 Behavior:
 
-- Tag dots appear on rows, section headers, favorites, project-list entries, and window tabs. A tag with no color shows as a hollow dot.
-- In the project lists, dots sit right after the name, because the thumbnail holds the front of the row. On favorites and window tabs they sit in front of the name.
+- Tag dots appear on rows, section headers, favorites, and project-list entries. A tag with no color shows as a hollow dot.
+- In the project lists, dots sit right after the name, because the thumbnail holds the front of the row. On favorites they sit in front of the name.
 - Menus use Finder's row of seven color dots. A dot is checked when every selected item has a tag of that color, and unchecking it removes every tag of that color. Tags with other names, and New Tag, are under More Tags, which lists the tags Spotlight finds on files and those Finder's preferences name. A tag known only from those preferences shows without its color, and a tag found in neither isn't listed.
 - Tags can be applied to multi-selections from the inspector or the context menu, and undone. A shortcut is not built yet.
 - Suggestions come from the seven standard color tags plus tags seen on files. No public API listing Finder's full tag catalog was found.
@@ -263,7 +263,7 @@ For each clip, one at a time per card:
 
 Clips are copied one at a time because parallel reads from one card add seeking without adding throughput.
 
-**Background work:** copying continues while using any tab. A toolbar item shows progress, speed, and time remaining, with pause and cancel.
+**Background work:** copying continues while using any window. A toolbar item shows progress, speed, and time remaining, with pause and cancel.
 
 **When finished:** play the system's Hero sound once everything queued is done, or Basso if any clip failed. A cancelled batch stays quiet. Show a summary with an **Eject** button. Never eject automatically, and refuse to eject while a copy from that card is running.
 
@@ -298,11 +298,11 @@ Clips shot with the Blackmagic Camera app usually arrive by AirDrop in `~/Downlo
 
 ## 8. New project
 
-- **New Project…** is in the File menu (`⌥⌘N`), beside the sidebar's filter field, and on the new-tab page. It asks for a date and a name, with today's date as an editable default.
+- **New Project…** is in the File menu (`⌥⌘N`), beside the sidebar's filter field, and on the project list page. It asks for a date and a name, with today's date as an editable default.
 - Copies `<root>/00000000_template` to `<root>/YYYYMMDD_<name>`. Clearing the date leaves it undated. The copy's `.DS_Store` and `.drp` files are left out, and its dates are set to now.
 - If there is no template folder, the dialog says so and the project starts empty.
 - The copy is built under a hidden name and renamed into place once complete, so a failed copy leaves nothing behind and nothing is overwritten.
-- Opens the new project in a new tab, or in the current tab if that one is blank. A card panel open in the current tab opens in the new tab too.
+- Opens the new project in the window it was made from. A card panel open there stays open.
 - If the name is taken or the date isn't valid, stay in the dialog and report it.
 - Not undoable, since footage may be imported straight away and `⌘Z` shouldn't move that to Trash. Rename fixes a typo.
 
@@ -312,14 +312,14 @@ Everything is in `~/Library/Application Support/ReelDock/`:
 
 | File | Contents |
 | --- | --- |
-| `settings.json` | Root folder, media root, favorites, section heights, last tabs |
+| `settings.json` | Root folder, media root, favorites, section heights, last windows |
 | `import-ledger.jsonl` | One line per imported clip: UMID, name, size, hash, destination, time |
 
 The ledger is append-only plain text, so it can be inspected and backed up easily. Nothing is written into project folders or onto cards.
 
 ## 10. Settings
 
-**Settings…** (`⌘,`) shows the projects folder, personal archive, and project archive, each with **Choose…**, and both archives with **Clear**. It has the preview LUT choices, **Show hidden files**, and **Reset** for the section layout, which returns heights and collapsed sections to their defaults in open tabs too, and leaves each section's sort and grid choice alone.
+**Settings…** (`⌘,`) shows the projects folder, personal archive, and project archive, each with **Choose…**, and both archives with **Clear**. It has the preview LUT choices, **Show hidden files**, and **Reset** for the section layout, which returns heights and collapsed sections to their defaults in open windows too, and leaves each section's sort and grid choice alone.
 
 ## 11. System access
 

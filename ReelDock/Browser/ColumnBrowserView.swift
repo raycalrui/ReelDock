@@ -5,7 +5,7 @@ protocol BrowserHost: AnyObject {
     func browserDidChangeSelection(_ browser: ColumnBrowserView)
     func browserDidChangePath(_ browser: ColumnBrowserView)
     func browser(_ browser: ColumnBrowserView, didLoadRootWithCount count: Int)
-    func openInNewTab(_ url: URL)
+    func openFolder(_ url: URL)
     func isFavorite(_ url: URL) -> Bool
     func toggleFavorite(_ url: URL)
     func focusAdjacentSection(from browser: ColumnBrowserView?, delta: Int)

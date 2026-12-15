@@ -107,10 +107,10 @@ final class DebugDriver {
             app.debugSetMediaRoot(parts[1])
         case "sectionstate":
             return (content.debugSectionsHost?.stack.panes ?? []).map { "\($0.section.title):\($0.count.map(String.init) ?? "-"):\($0.isExpanded ? "open" : "closed")" }.joined(separator: " ")
-        case "blanktab":
-            app.addTab(after: controller)
-        case "newtab":
-            app.open(URL(fileURLWithPath: parts[1], isDirectory: true), from: controller, newTab: true)
+        case "blankwindow":
+            app.addWindow()
+        case "newwindow":
+            app.addWindow().show(folder: URL(fileURLWithPath: parts[1], isDirectory: true), mode: SectionBuilder.defaultMode(for: URL(fileURLWithPath: parts[1]), projectRoot: app.projectRootURL))
         case "mode":
             parts[1] == "single" ? controller.showSingleBrowser(nil) : controller.showSections(nil)
         case "hidden":
@@ -902,14 +902,12 @@ final class DebugDriver {
                 let cell = rowView?.subviews.first
                 return "row\(row) \(rowView?.frame ?? .zero) cell \(cell?.frame ?? .zero) clips \(cell?.clipsToBounds ?? false)"
             }.joined(separator: "\n")
-        case "plus":
-            controller.newWindowForTab(nil)
         case "projectclick":
-            // Opens a project the way the new-tab page's row does.
+            // Opens a project the way the project list page's row does.
             guard let project = app.projects.first(where: { $0.title == parts[1] }) else { return "not found" }
             app.open(project.url, from: controller)
-        case "tabcount":
-            return "tabs=\(controller.window?.tabbedWindows?.count ?? 1) folder=\(controller.tab.folder?.lastPathComponent ?? "nil") controllers=\(app.controllers.count)"
+        case "windowstate":
+            return "tabbing=\(controller.window?.tabbingMode == .disallowed ? "off" : "on") folder=\(controller.tab.folder?.lastPathComponent ?? "nil") controllers=\(app.controllers.count)"
         case "sidebarhit":
             // Sends a real secondary click to the sidebar row and reports the menu that comes up.
             guard let table = controller.debugSidebarView?.debugFirstTable, let window = controller.window else { return "no table" }
@@ -924,6 +922,25 @@ final class DebugDriver {
             RunLoop.main.add(timer, forMode: .common)
             // Posted, not sent, so it's the app's current event, as a real click is.
             NSApp.postEvent(event, atStart: false)
+        case "sidebarclick":
+            // sidebarclick|row: a real click on a sidebar row, posted so it's the app's current event.
+            guard let table = controller.debugSidebarView?.debugFirstTable, let window = controller.window else { return "no table" }
+            let rect = table.rect(ofRow: Int(parts[1]) ?? 0)
+            let point = table.convert(NSPoint(x: rect.midX, y: rect.midY), to: nil)
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                guard let event = NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) else { return "no event" }
+                NSApp.postEvent(event, atStart: false)
+            }
+        case "sidebarselect":
+            // sidebarselect|row: focuses the sidebar's list and selects a row, as a click does, without needing the app in front.
+            guard let table = controller.debugSidebarView?.debugFirstTable else { return "no table" }
+            controller.window?.makeFirstResponder(table)
+            table.selectRowIndexes(IndexSet(integer: Int(parts[1]) ?? 0), byExtendingSelection: false)
+        case "sidebarfocus":
+            // Whether the sidebar's list has keyboard focus, which is what keeps its selection highlighted.
+            guard let table = controller.debugSidebarView?.debugFirstTable else { return "no table" }
+            let responder = controller.window?.firstResponder
+            return "sidebarFocused=\(responder === table) responder=\(responder.map { String(describing: type(of: $0)) } ?? "nil") selectedRow=\(table.selectedRow) folder=\(controller.tab.folder?.lastPathComponent ?? "nil")"
         case "sidebarmenu":
             return debugLastRowMenu?.items.map { $0.isSeparatorItem ? "-" : ($0.submenu?.presentationStyle == .palette ? "[palette \($0.submenu?.items.count ?? 0)]" : $0.title) }.joined(separator: " , ") ?? "no menu"
         case "sidebarinsets":
@@ -1075,8 +1092,7 @@ final class DebugDriver {
     private func state() -> String {
         var lines = ["projects=\(app.projects.map { "\($0.folderName)\($0.tags.map(\.name))" })", "favorites=\(app.settings.favorites)"]
         for controller in app.controllers {
-            let group = controller.window?.tabbedWindows?.count ?? 1
-            lines.append("tab folder=\(controller.tab.folder?.lastPathComponent ?? "nil") selectedTags=\(controller.tab.selection.flatMap(\.tags).map(\.name)) mode=\(controller.tab.mode) tabsInGroup=\(group) selection=\(controller.tab.selection.map(\.name)) key=\(controller.window?.isKeyWindow ?? false) title=\(controller.window?.title ?? "")")
+            lines.append("tab folder=\(controller.tab.folder?.lastPathComponent ?? "nil") selectedTags=\(controller.tab.selection.flatMap(\.tags).map(\.name)) mode=\(controller.tab.mode) selection=\(controller.tab.selection.map(\.name)) key=\(controller.window?.isKeyWindow ?? false) title=\(controller.window?.title ?? "")")
             for pane in controller.content.debugStack?.panes ?? [] {
                 let columns = pane.browser.columns.map { "\($0.folderURL.lastPathComponent)[\($0.items.count)]w\(Int($0.frame.width))" }
                 lines.append("  section \(pane.section.title) count=\(pane.count.map(String.init) ?? "nil") expanded=\(pane.isExpanded) h=\(Int(pane.frame.height)) y=\(Int(pane.frame.minY)) active=\(pane.header.isActive) columns=\(columns)")

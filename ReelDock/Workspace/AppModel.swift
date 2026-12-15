@@ -222,8 +222,7 @@ final class AppModel {
             // A renamed project's old name could come back, and it shouldn't bring old numbers with it.
             let names = Set(projects.map(\.folderName))
             projectStats = projectStats.filter { names.contains($0.key) }
-            controllers.forEach { $0.refreshTabTags() }
-            // The new-tab page shows the list once it's there. Until then it's a plain page.
+            // The project list page shows the list once it's there. Until then it's a plain page.
             if wasEmpty, !projects.isEmpty {
                 for controller in controllers where controller.tab.folder == nil {
                     controller.content.display()
@@ -464,8 +463,8 @@ final class AppModel {
         return controllers.first { $0.tab.folder?.canonicalPath == path }
     }
 
-    /// Opening something already open switches to its tab. Otherwise it replaces the current tab unless a new one is requested.
-    func open(_ url: URL, from controller: WorkspaceWindowController?, newTab: Bool = false) {
+    /// Opening something already open in another window brings that window forward. Otherwise it replaces what this window shows.
+    func open(_ url: URL, from controller: WorkspaceWindowController?, focusesContent: Bool = true) {
         guard FileManager.default.fileExists(atPath: url.path) else {
             let alert = NSAlert()
             alert.messageText = "\(url.lastPathComponent) can't be found"
@@ -478,23 +477,15 @@ final class AppModel {
             return
         }
         if let existing = self.controller(showing: url) {
-            existing.window?.tabGroup?.selectedWindow = existing.window
             existing.window?.makeKeyAndOrderFront(nil)
-            // A blank tab that asked for this has nothing left to show.
+            // A blank window that asked for this has nothing left to show.
             if let controller, controller !== existing, controller.tab.folder == nil {
                 controller.window?.close()
             }
             return
         }
-        let target: WorkspaceWindowController
-        if !newTab, let controller {
-            target = controller
-        } else if let controller, controller.tab.folder == nil {
-            target = controller
-        } else {
-            target = addTab(after: controller)
-        }
-        target.show(folder: url, mode: SectionBuilder.defaultMode(for: url, projectRoot: projectRootURL))
+        let target = controller ?? addWindow()
+        target.show(folder: url, mode: SectionBuilder.defaultMode(for: url, projectRoot: projectRootURL), focusesContent: focusesContent)
         target.window?.makeKeyAndOrderFront(nil)
     }
 
@@ -504,20 +495,6 @@ final class AppModel {
         controllers.append(controller)
         controller.showWindow(nil)
         return controller
-    }
-
-    @discardableResult
-    func addTab(after controller: WorkspaceWindowController?) -> WorkspaceWindowController {
-        guard let host = controller?.window ?? NSApp.keyWindow, host.windowController is WorkspaceWindowController else {
-            return addWindow()
-        }
-        let new = WorkspaceWindowController(app: self)
-        controllers.append(new)
-        if let window = new.window {
-            host.addTabbedWindow(window, ordered: .above)
-            window.makeKeyAndOrderFront(nil)
-        }
-        return new
     }
 
     func controllerDidClose(_ controller: WorkspaceWindowController) {
@@ -539,13 +516,11 @@ final class AppModel {
         projectRootURL != nil && !projectRootIsMissing
     }
 
-    /// Opens a project just created from a tab. A card panel open there comes along, since clips usually go in next.
+    /// Opens a project just created, in the window it was made from. A card panel open there stays open,
+    /// since clips usually go in next.
     func openNewProject(_ url: URL, from controller: WorkspaceWindowController?) {
         reloadProjects()
-        open(url, from: controller, newTab: true)
-        guard let controller, controller.tab.isImportPanelVisible,
-              let target = self.controller(showing: url), target !== controller else { return }
-        target.showImportPanel(cardID: controller.tab.importCardID)
+        open(url, from: controller)
     }
 
     /// Renames a project's folder and carries along everything that points into it.
@@ -801,45 +776,24 @@ final class AppModel {
     }
 
     private func currentWindowSnapshots() -> [WindowSnapshot] {
-        var seen = Set<ObjectIdentifier>()
-        var result: [WindowSnapshot] = []
-        for controller in controllers {
-            guard let window = controller.window, !seen.contains(ObjectIdentifier(window)) else { continue }
-            let group = window.tabbedWindows ?? [window]
-            group.forEach { seen.insert(ObjectIdentifier($0)) }
-
-            var tabs: [TabSnapshot] = []
-            var selected = 0
-            for member in group {
-                guard let tabController = member.windowController as? WorkspaceWindowController,
-                      let snapshot = tabController.content.snapshot() else { continue }
-                if member == window.tabGroup?.selectedWindow { selected = tabs.count }
-                tabs.append(snapshot)
-            }
-            if !tabs.isEmpty {
-                result.append(WindowSnapshot(tabs: tabs, selectedTab: selected))
-            }
+        // Still a list of tabs per window, so settings from versions that had tabs keep loading.
+        controllers.compactMap { controller in
+            controller.content.snapshot().map { WindowSnapshot(tabs: [$0], selectedTab: 0) }
         }
-        return result
     }
 
-    /// Reopens the saved windows and tabs, skipping folders that no longer exist.
+    /// Reopens the saved windows, skipping folders that no longer exist. A window saved with tabs
+    /// by an earlier version comes back showing the tab that was in front.
     func restoreSession() {
         for saved in settings.windows {
-            let tabs = saved.tabs.filter { FileManager.default.fileExists(atPath: $0.folderPath) }
-            var created: [WorkspaceWindowController] = []
-            for (index, snapshot) in tabs.enumerated() {
-                let controller = index == 0 ? addWindow() : addTab(after: created[0])
-                controller.show(
-                    folder: URL(fileURLWithPath: snapshot.folderPath, isDirectory: true),
-                    mode: snapshot.mode,
-                    restoring: snapshot
-                )
-                created.append(controller)
-            }
-            if created.indices.contains(saved.selectedTab) {
-                created[saved.selectedTab].window?.makeKeyAndOrderFront(nil)
-            }
+            let exists = { (tab: TabSnapshot) in FileManager.default.fileExists(atPath: tab.folderPath) }
+            let front = saved.tabs.indices.contains(saved.selectedTab) ? saved.tabs[saved.selectedTab] : nil
+            guard let snapshot = front.flatMap({ exists($0) ? $0 : nil }) ?? saved.tabs.first(where: exists) else { continue }
+            addWindow().show(
+                folder: URL(fileURLWithPath: snapshot.folderPath, isDirectory: true),
+                mode: snapshot.mode,
+                restoring: snapshot
+            )
         }
         if controllers.isEmpty {
             addWindow()

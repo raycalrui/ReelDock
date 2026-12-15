@@ -39,8 +39,8 @@ struct SidebarView: View {
             set: { value in
                 guard let value, let separator = value.firstIndex(of: ":") else { return }
                 let path = String(value[value.index(after: separator)...])
-                let newTab = NSEvent.modifierFlags.contains(.command)
-                app.open(URL(fileURLWithPath: path, isDirectory: true), from: controller, newTab: newTab)
+                // The list keeps keyboard focus, so its selection stays highlighted, as in Finder.
+                app.open(URL(fileURLWithPath: path, isDirectory: true), from: controller, focusesContent: false)
             }
         )
     }

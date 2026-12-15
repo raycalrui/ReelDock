@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What the inspector shows with nothing selected: the open folder, or the projects folder on the new-tab page.
+/// What the inspector shows with nothing selected: the open folder, or the projects folder on the project list page.
 struct FolderOverview: View {
     private static let padding: CGFloat = 10
     /// Recounting waits for this much quiet, so a long copy doesn't scan over and over.

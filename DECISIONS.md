@@ -2,6 +2,12 @@
 
 Lasting choices and why they were made. Dates are absolute.
 
+## 2026-12-16: One project per window, no tabs
+
+Raycal found that opening a tab and picking a project in the sidebar did the same thing, so tabs only added a second way to switch and a bar that took height. Windows stay for working side by side, and each still has its own sidebar, selection, and card panel. Settings keep the old list-of-tabs shape, so a window saved with tabs reopens on the tab that was in front.
+
+Clicking a project in the sidebar now leaves keyboard focus in the sidebar, as Finder does, so the selection stays highlighted. Other ways of opening a folder still focus the browser.
+
 ## 2026-11-06: A LUT only goes on footage that records its curve
 
 Sony's clips carry no color tags, and neither tags nor a filename can tell S-Log3 from a finished video, so a switch that applied to everything would wash out every output in the project. Sony writes `CaptureGammaEquation` in the last few KB of the MP4 and Blackmagic Camera writes `gamma` in an attribute, so the app reads those and leaves anything else alone. A trimmed copy loses Sony's trailer, so it plays as shot. There's a LUT per curve rather than one, because an S-Log3 LUT would get phone footage wrong, and Apple Log and Apple Log 2 use different gamuts. Blackmagic Camera calls both "Apple Log" in its metadata, so those two come from the track's tag: `com.apple.rec2020.apple-log` or `com.apple.apple-wide-gamut.apple-log`.
@@ -86,9 +92,9 @@ It keeps the sidebar and inspector, so selecting a clip previews it the same way
 
 A card's clips come from the folder listing, not `MEDIAPRO.XML`, so a damaged database can't hide footage. Volumes mounted as hidden aren't listed. Normal camera cards are never hidden, so this only affects special tools.
 
-## 2026-11-03: Native window tabs
+## 2026-11-03: Native window tabs (superseded)
 
-Native tabs provide the Finder-like shortcuts and drag-out-to-window behavior for free. This favors an AppKit shell with one window controller per tab over a SwiftUI `WindowGroup`.
+Replaced on 2026-12-16 by one project per window. Native tabs provide the Finder-like shortcuts and drag-out-to-window behavior for free. This favors an AppKit shell with one window controller per tab over a SwiftUI `WindowGroup`.
 
 ## 2026-11-03: Not sandboxed, no Mac App Store
 

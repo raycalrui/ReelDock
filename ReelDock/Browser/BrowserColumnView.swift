@@ -728,7 +728,7 @@ final class BrowserColumnView: NSView, NSTableViewDataSource, NSTableViewDelegat
             NSWorkspace.shared.open(item.url)
         }
         if let folder = selectedItems.first(where: \.isFolder) {
-            browser?.host?.openInNewTab(folder.url)
+            browser?.host?.openFolder(folder.url)
         }
     }
 
@@ -775,9 +775,6 @@ final class BrowserColumnView: NSView, NSTableViewDataSource, NSTableViewDelegat
         if selection.contains(where: { !$0.isFolder }) {
             add("Open", #selector(contextOpen))
         }
-        if !folders.isEmpty {
-            add("Open in New Tab", #selector(contextOpenInNewTab))
-        }
         menu.addItem(.separator())
         add("Reveal in Finder", #selector(contextReveal))
         add("Copy", #selector(contextCopy))
@@ -812,12 +809,6 @@ final class BrowserColumnView: NSView, NSTableViewDataSource, NSTableViewDelegat
     @objc private func contextOpen() {
         for item in selectedItems where !item.isFolder {
             NSWorkspace.shared.open(item.url)
-        }
-    }
-
-    @objc private func contextOpenInNewTab() {
-        for folder in selectedItems where folder.isFolder {
-            browser?.host?.openInNewTab(folder.url)
         }
     }
 
